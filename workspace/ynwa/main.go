@@ -1,19 +1,26 @@
 package main
 
 import (
+	"errors"
 	"fmt"
-	"slices"
 )
 
+var ErrOriginal = errors.New("исходная ошибка")
+
+func doSomething() error {
+	errR := ErrOriginal
+	// Оборачиваем ошибку с дополнительным контекстом
+	return fmt.Errorf("не удалось выполнить действие: %w", errR)
+}
+
 func main() {
-	var n int
-	fmt.Scan(&n)
-	slc := make([]int, n)
-	for i := 0; i < n; i++ {
-		fmt.Scan(&slc[i])
-	}
-	slices.Reverse(slc)
-	for idx := range slc {
-		fmt.Print(slc[idx], " ")
+	err := doSomething()
+	if err != nil {
+		fmt.Printf("Ошибка: %v\n", err) // Выведет обёрнутую ошибку
+
+		// Проверяем, содержится ли исходная ошибка в цепочке
+		if errors.Is(err, ErrOriginal) {
+			fmt.Println("Да, это исходная ошибка!")
+		}
 	}
 }
